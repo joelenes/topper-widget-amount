@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topper — Buy BTC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Design tokens ── */
+    :root {
+      --bg-level1:       #141c29;
+      --border-default:  #35415f;
+      --content-emphasis:#f0f2fa;
+      --content-default: #d5d7e7;
+      --content-subdued: #8897bf;
+      --action-primary:  #84fb7f;
+      --on-primary:      #001f02;
+      --neutral-soft:    rgba(53,65,95,0.3);
+      --font:            'Proxima Nova','Montserrat',system-ui,sans-serif;
+    }
+
+    /* ── Page shell ── */
+    body {
+      background: #0d1117;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Widget card ── */
+    .widget {
+      background: var(--bg-level1);
+      border-radius: 48px;
+      width: 390px;
+      height: 844px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px;
+    }
+
+    .top-content {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      height: 40px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-logo-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 40px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-logo-wrap img {
+      width: 162px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 32px;
+      background: var(--neutral-soft);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .nav-btn img { width: 24px; height: 24px; display: block; }
+
+    /* ── Amount section (controls + number + pills) ── */
+    .amount-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .amount-group {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* Buy / Currency row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .buy-pill {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border-default);
+      border-radius: 9999px;
+      background: transparent;
+      cursor: pointer;
+      padding: 8px 8px 8px 12px;
+    }
+
+    .buy-pill span {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 16px;
+      color: var(--content-emphasis);
+      font-family: var(--font);
+    }
+
+    .buy-pill img { width: 16px; height: 16px; display: block; }
+
+    .currency-pill {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      background: transparent;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .currency-pill img { width: 16px; height: 16px; display: block; }
+
+    /* Amount display ($ + input) */
+    .amount-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    #dollar-prefix {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 24px;
+      color: var(--content-emphasis);
+      transition: opacity 0.12s ease;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* Hidden mirror for auto-sizing the input */
+    #amount-mirror {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      visibility: hidden;
+      white-space: pre;
+      font-size: 68px;
+      font-weight: 700;
+      font-family: var(--font);
+      line-height: 80px;
+      pointer-events: none;
+    }
+
+    #amount-input {
+      font-size: 68px;
+      font-weight: 700;
+      font-family: var(--font);
+      line-height: 80px;
+      color: var(--content-emphasis);
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      text-align: right;
+      caret-color: var(--content-emphasis);
+      /* width set by JS */
+      min-width: 40px;
+    }
+
+    #amount-input::placeholder {
+      color: rgba(240, 242, 250, 0.4);
+    }
+
+    /* ── Quick-amount pills ── */
+    .quick-pills {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .quick-pill {
+      height: 32px;
+      width: 75px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-default);
+      border-radius: 9999px;
+      background: transparent;
+      cursor: pointer;
+      color: var(--content-emphasis);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 16px;
+      transition: background 0.12s ease;
+    }
+
+    .quick-pill:hover  { background: rgba(53,65,95,0.35); }
+    .quick-pill:active { background: rgba(53,65,95,0.55); }
+
+    /* ── You Buy card ── */
+    .you-buy-card {
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .you-buy-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .you-buy-label > span {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 16px;
+      color: var(--content-subdued);
+    }
+
+    .you-buy-label > img { width: 12px; height: 12px; display: block; }
+
+    .you-buy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+    }
+
+    .btc-estimate {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btc-estimate-value {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 20px;
+      color: var(--content-default);
+    }
+
+    /* CSS-only loader spinner */
+    .btc-loader {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid rgba(136,151,191,0.3);
+      border-top-color: var(--content-subdued);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btc-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btc-selector .btc-icon  { width: 24px; height: 24px; display: block; }
+    .btc-selector .btc-label {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--content-emphasis);
+    }
+    .btc-selector .caret-icon { width: 16px; height: 16px; display: block; }
+
+    /* ── CTA button ── */
+    .cta-button {
+      width: 100%;
+      background: var(--action-primary);
+      color: var(--on-primary);
+      border: none;
+      border-radius: 32px;
+      padding: 20px 16px;
+      font-family: var(--font);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.12s ease;
+    }
+
+    .cta-button:hover  { opacity: 0.9; }
+    .cta-button:active { opacity: 0.8; }
+  </style>
+</head>
+<body>
+
+<!-- Hidden span used to measure input text width -->
+<span id="amount-mirror" aria-hidden="true"></span>
+
+<div class="widget">
+  <div class="container">
+
+    <div class="top-content">
+
+      <!-- ── Navbar ── -->
+      <nav class="navbar">
+        <div class="nav-logo-wrap">
+          <img
+            src="https://www.figma.com/api/mcp/asset/c070db93-24cf-4bb2-8482-5a7eb5dfccf2"
+            alt="Topper by Uphold"
+          >
+        </div>
+        <button class="nav-btn" aria-label="Open menu">
+          <img src="https://www.figma.com/api/mcp/asset/ceb9ce38-ec89-4cf5-9cf1-99ee0a1384bc" alt="">
+        </button>
+      </nav>
+
+      <!-- ── Amount section ── -->
+      <div class="amount-section">
+        <div class="amount-group">
+
+          <!-- Buy / Currency controls -->
+          <div class="controls-row">
+            <button class="buy-pill" aria-label="Buy">
+              <span>Buy</span>
+              <img src="https://www.figma.com/api/mcp/asset/1d56e38e-ee9b-47a6-ab42-9964e5027f1d" alt="">
+            </button>
+            <button class="currency-pill" aria-label="Currency: USD">
+              <img src="https://www.figma.com/api/mcp/asset/f2a1a442-6c97-4d5f-b7fc-b649372d154d" alt="US flag">
+              <img src="https://www.figma.com/api/mcp/asset/1d56e38e-ee9b-47a6-ab42-9964e5027f1d" alt="">
+            </button>
+          </div>
+
+          <!-- Amount input -->
+          <div class="amount-display">
+            <span id="dollar-prefix" aria-hidden="true">$</span>
+            <input
+              id="amount-input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="300"
+              value="300"
+              aria-label="Amount in USD"
+            >
+          </div>
+
+        </div>
+
+        <!-- Quick-amount pills -->
+        <div class="quick-pills" role="group" aria-label="Quick amounts">
+          <button class="quick-pill" data-amount="50">$50</button>
+          <button class="quick-pill" data-amount="100">$100</button>
+          <button class="quick-pill" data-amount="250">$250</button>
+          <button class="quick-pill" data-amount="500">$500</button>
+        </div>
+      </div>
+
+      <!-- ── You buy card ── -->
+      <div class="you-buy-card">
+        <div class="you-buy-label">
+          <span>You buy</span>
+          <img src="https://www.figma.com/api/mcp/asset/598fa0b9-a1e7-4733-bc2a-1c53ab9c97bb" alt="Info">
+        </div>
+        <div class="you-buy-row">
+          <div class="btc-estimate">
+            <span class="btc-estimate-value">0.00113838</span>
+            <span class="btc-loader" aria-hidden="true"></span>
+          </div>
+          <div class="btc-selector" role="button" tabindex="0" aria-label="Select crypto: BTC">
+            <img class="btc-icon" src="https://www.figma.com/api/mcp/asset/8d50c727-4f3e-4753-805b-09d4d90f8814" alt="Bitcoin">
+            <span class="btc-label">BTC</span>
+            <img class="caret-icon" src="https://www.figma.com/api/mcp/asset/1d56e38e-ee9b-47a6-ab42-9964e5027f1d" alt="">
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /top-content -->
+
+    <!-- ── CTA ── -->
+    <button class="cta-button">Buy BTC</button>
+
+  </div><!-- /container -->
+</div><!-- /widget -->
+
+<script>
+  const DEFAULT_VALUE = "300";
+
+  // Tracks the last explicitly committed amount; becomes the next placeholder
+  let lastCommittedValue = DEFAULT_VALUE;
+
+  const input  = document.getElementById("amount-input");
+  const dollar = document.getElementById("dollar-prefix");
+  const mirror = document.getElementById("amount-mirror");
+
+  // ── Helpers ────────────────────────────────────────────────────────────
+
+  function updateWidth() {
+    mirror.textContent = input.value || input.placeholder || DEFAULT_VALUE;
+    const w = mirror.offsetWidth;
+    input.style.width = Math.max(w + 2, 40) + "px";
+  }
+
+  function updateDollarOpacity() {
+    // Dollar sign fades when field is focused-and-empty (placeholder showing)
+    const placeholderVisible = input.value === "" && document.activeElement === input;
+    dollar.style.opacity = placeholderVisible ? "0.4" : "1";
+  }
+
+  // ── Input events ───────────────────────────────────────────────────────
+
+  input.addEventListener("focus", () => {
+    // Clear the value; show lastCommittedValue as the faded placeholder
+    input.value = "";
+    input.placeholder = lastCommittedValue;
+    updateDollarOpacity();
+    updateWidth();
+  });
+
+  // After the browser has positioned the cursor from the click, jump to end
+  input.addEventListener("click", () => {
+    setTimeout(() => {
+      const len = input.value.length;
+      input.setSelectionRange(len, len);
+    }, 0);
+  });
+
+  input.addEventListener("input", () => {
+    // Allow only digits and a single decimal point
+    let raw = input.value.replace(/[^0-9.]/g, "");
+    const parts = raw.split(".");
+    if (parts.length > 2) raw = parts[0] + "." + parts.slice(1).join("");
+    if (input.value !== raw) input.value = raw;
+    // Always keep cursor at the end (right side)
+    const len = input.value.length;
+    input.setSelectionRange(len, len);
+    updateDollarOpacity();
+    updateWidth();
+  });
+
+  input.addEventListener("blur", () => {
+    if (input.value.trim()) {
+      // Commit the typed value; it becomes the next placeholder
+      lastCommittedValue = input.value.trim();
+    } else {
+      // Nothing typed — restore the last committed value as visible text
+      input.value = lastCommittedValue;
+    }
+    input.placeholder = lastCommittedValue;
+    updateDollarOpacity();
+    updateWidth();
+  });
+
+  // ── Quick-amount pills ──────────────────────────────────────────────────
+
+  document.querySelectorAll(".quick-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      input.value = pill.dataset.amount;
+      lastCommittedValue = pill.dataset.amount;
+      input.placeholder = lastCommittedValue;
+      input.blur(); // triggers blur → updateDollarOpacity + updateWidth
+    });
+  });
+
+  // ── Init ────────────────────────────────────────────────────────────────
+
+  requestAnimationFrame(() => {
+    const style = getComputedStyle(input);
+    mirror.style.fontFamily    = style.fontFamily;
+    mirror.style.fontSize      = style.fontSize;
+    mirror.style.fontWeight    = style.fontWeight;
+    mirror.style.lineHeight    = style.lineHeight;
+    mirror.style.letterSpacing = style.letterSpacing;
+    updateWidth();
+  });
+</script>
+
+</body>
+</html>
