@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topper — Action Selector Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main:    #090d14;
+      --bg-l1:      #141c29;
+      --bg-l2:      #1d2738;
+      --border:     #35415f;
+      --green:      #84fb7f;
+      --on-green:   #001f02;
+      --emph:       #f0f2fa;
+      --default:    #d5d7e7;
+      --subdued:    #8897bf;
+      --neutral-soft: rgba(53,65,95,.30);
+      --overlay:    rgba(0,0,0,.80);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Proxima Nova', 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      gap: 24px;
+    }
+
+    /* ─── Prototype state badge ─────────────────────── */
+    .state-badge {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--subdued);
+    }
+    .state-badge span {
+      background: var(--bg-l2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--emph);
+      transition: border-color .15s;
+    }
+    .state-badge span.pill-active { border-color: var(--green); color: var(--green); }
+
+    /* ─── Widget card ───────────────────────────────── */
+    .widget {
+      position: relative;
+      width: 470px;
+      background: var(--bg-l1);
+      border-radius: 48px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      overflow: hidden;           /* clips the confirm sheet */
+    }
+
+    /* ─── Navbar ────────────────────────────────────── */
+    .navbar {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      position: absolute;
+      right: 0;
+      width: 40px; height: 40px;
+      border-radius: 32px;
+      background: var(--neutral-soft);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-lockup {
+      display: flex; flex-direction: column; line-height: 1;
+    }
+    .logo-name {
+      font-size: 14px; font-weight: 800;
+      color: var(--emph);
+      letter-spacing: -.01em;
+    }
+    .logo-by {
+      font-size: 9px; font-weight: 600;
+      color: var(--subdued);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-top: 2px;
+    }
+
+    /* ─── Controls group ────────────────────────────── */
+    .controls-group {
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .controls-top {
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .control-row {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .control-row-inner {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ─── Action selector ───────────────────────────── */
+    .action-selector {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .action-seg {
+      padding: 8px 14px;
+      font-size: 13px; font-weight: 700; line-height: 16px;
+      color: var(--emph);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .1s, color .1s;
+    }
+    .action-seg.active {
+      background: var(--green);
+      color: var(--on-green);
+    }
+    .action-seg:not(.active):hover {
+      background: rgba(255,255,255,.05);
+    }
+
+    /* ─── Currency picker ───────────────────────────── */
+    .currency {
+      display: flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .currency:hover { border-color: rgba(240,242,250,.25); }
+    .flag-wrap {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ─── Control left group ────────────────────────── */
+    .control-left {
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ─── Frequency trigger button ──────────────────── */
+    #freq-trigger {
+      display: flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 10px 0 8px;
+      border: 1px solid var(--border); border-radius: 9999px;
+      background: transparent; cursor: pointer; font-family: inherit;
+      font-size: 13px; font-weight: 700; color: var(--emph);
+      transition: border-color .15s, opacity .15s;
+    }
+    #freq-trigger:hover { border-color: rgba(240,242,250,.3); }
+    #freq-trigger.recurring { border-color: rgba(132,251,127,.5); }
+
+    /* ─── Amount ────────────────────────────────────── */
+    .amount-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+    }
+    .amount-prefix {
+      font-size: 20px; font-weight: 700; line-height: 28px;
+      color: var(--emph);
+      align-self: center;
+    }
+    .amount-value {
+      font-size: 68px; font-weight: 800; line-height: 80px;
+      color: var(--emph);
+      letter-spacing: -.03em;
+    }
+
+    /* ─── Quick fills ───────────────────────────────── */
+    .quickfills {
+      display: flex; gap: 16px; justify-content: center;
+    }
+    .qf-pill {
+      flex: 0 0 75px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-size: 13px; font-weight: 700; line-height: 16px;
+      color: var(--emph);
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color .15s, background .15s;
+    }
+    .qf-pill:hover { border-color: rgba(240,242,250,.3); background: rgba(255,255,255,.04); }
+
+    /* ─── Asset card ────────────────────────────────── */
+    .asset-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .asset-label-row {
+      display: flex; align-items: center; gap: 4px;
+    }
+    .asset-label {
+      font-size: 13px; font-weight: 700; line-height: 16px;
+      color: var(--subdued);
+    }
+    .asset-value-row {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 24px;
+    }
+    .asset-amount {
+      font-size: 15px; font-weight: 700; line-height: 20px;
+      color: var(--default);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .asset-selector {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer;
+    }
+    .btc-icon {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #f7931a;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .asset-ticker {
+      font-size: 15px; font-weight: 400; line-height: 20px;
+      color: var(--emph);
+    }
+
+    /* ─── CTA button ────────────────────────────────── */
+    .cta-btn {
+      width: 100%;
+      background: var(--green);
+      border: none; border-radius: 32px;
+      padding: 20px 16px;
+      font-size: 17px; font-weight: 700; line-height: 24px;
+      color: var(--on-green);
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      transition: filter .15s;
+    }
+    .cta-btn:hover  { filter: brightness(1.07); }
+    .cta-btn:active { filter: brightness(.95); }
+
+    /* ─── Confirmation overlay ──────────────────────── */
+    .confirm-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+    .confirm-overlay.visible {
+      pointer-events: all;
+      opacity: 1;
+    }
+    .overlay-dim {
+      position: absolute;
+      inset: 0;
+      background: var(--overlay);
+    }
+    .confirm-sheet {
+      position: relative;
+      background: var(--bg-l2);
+      border-radius: 32px 32px 0 0;
+      padding: 40px 32px 32px;
+      display: flex; flex-direction: column; gap: 32px;
+      transform: translateY(20px);
+      transition: transform .25s ease;
+    }
+    .confirm-overlay.visible .confirm-sheet {
+      transform: translateY(0);
+    }
+    .confirm-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .confirm-title {
+      font-size: 24px; font-weight: 700; line-height: 32px;
+      color: #f7f8fc;
+      max-width: 280px;
+    }
+    .close-btn {
+      width: 40px; height: 40px;
+      border-radius: 32px;
+      background: var(--neutral-soft);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .confirm-desc {
+      font-size: 17px; font-weight: 400; line-height: 26px;
+      color: var(--default);
+    }
+    .confirm-btn {
+      width: 100%;
+      background: var(--green);
+      border: none; border-radius: 32px;
+      padding: 20px 16px;
+      font-size: 17px; font-weight: 700; line-height: 24px;
+      color: var(--on-green);
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      transition: filter .15s;
+    }
+    .confirm-btn:hover { filter: brightness(1.07); }
+
+    /* ─── Frequency bottom sheet ────────────────────── */
+    .freq-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+    .freq-overlay.visible {
+      pointer-events: all;
+      opacity: 1;
+    }
+    .freq-sheet {
+      position: relative;
+      background: var(--bg-l2);
+      border-radius: 32px 32px 0 0;
+      padding: 40px 32px 32px;
+      display: flex; flex-direction: column; gap: 24px;
+      transform: translateY(20px);
+      transition: transform .25s ease;
+    }
+    .freq-overlay.visible .freq-sheet {
+      transform: translateY(0);
+    }
+    .freq-sheet-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .freq-sheet-title {
+      font-size: 24px; font-weight: 700; line-height: 32px;
+      color: #f7f8fc;
+    }
+    .freq-options {
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .freq-option {
+      display: flex; align-items: flex-start; gap: 16px;
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; background: transparent; cursor: pointer;
+      font-family: inherit; text-align: left; width: 100%;
+      transition: border-color .15s;
+    }
+    .freq-option.active { border-color: var(--green); }
+    .freq-option:hover:not(.active) { border-color: rgba(240,242,250,.25); }
+    .freq-radio {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+      border: 2px solid var(--border);
+    }
+    .freq-option.active .freq-radio {
+      background: radial-gradient(circle, var(--green) 40%, transparent 42%);
+      border: 6px solid var(--green);
+    }
+    .freq-option-text {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .freq-option-label { display: block; font-size: 15px; font-weight: 400; color: var(--default); }
+    .freq-option-desc  { display: block; font-size: 13px; font-weight: 400; color: var(--subdued); }
+
+    /* ─── SVG icons (inline) ────────────────────────── */
+    .icon { display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+
+  <!-- State readout (prototype helper) -->
+  <div class="state-badge" id="state-badge">
+    State:
+    <span id="badge-action">Buy</span>
+    <span id="badge-freq">Once</span>
+  </div>
+
+  <div class="widget" id="widget">
+
+    <!-- ── Navbar ── -->
+    <nav class="navbar">
+      <div class="logo">
+        <!-- Topper mark: two overlapping leaf shapes -->
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 6 C9 6 4 10 4 16 C4 20.4 7.6 24 12 24 C14 24 15.8 23.2 17.2 22 L11 14 L9 6Z" fill="#84fb7f" opacity="0.7"/>
+          <path d="M19 6 C19 6 24 10 24 16 C24 20.4 20.4 24 16 24 C14 24 12.2 23.2 10.8 22 L17 14 L19 6Z" fill="#84fb7f"/>
+        </svg>
+        <div class="logo-lockup">
+          <span class="logo-name">Topper</span>
+          <span class="logo-by">by Uphold</span>
+        </div>
+      </div>
+      <button class="icon-btn">
+        <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
+          <path d="M0 1h18M0 7h18M0 13h18" stroke="#84fb7f" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- ── Controls + Amount + Quickfills ── -->
+    <div class="controls-group">
+      <div class="controls-top">
+
+        <!-- Control row -->
+        <div class="control-row">
+
+          <div class="control-row-inner">
+            <!-- Left group: Buy|Sell + frequency trigger -->
+            <div class="control-left">
+              <div class="action-selector">
+                <button class="action-seg active" data-action="buy">Buy</button>
+                <button class="action-seg"        data-action="sell">Sell</button>
+              </div>
+              <button id="freq-trigger">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <rect x="1" y="2.5" width="12" height="11" rx="2" stroke="#f0f2fa" stroke-width="1.4"/>
+                  <path d="M4 1v3M10 1v3" stroke="#f0f2fa" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M1 6h12" stroke="#f0f2fa" stroke-width="1.4"/>
+                </svg>
+                <span id="freq-label">Once</span>
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                  <path d="M1 1l4 4 4-4" stroke="#f0f2fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <!-- Currency -->
+            <div class="currency">
+              <div class="flag-wrap">🇺🇸</div>
+              <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                <path d="M1 1l4 4 4-4" stroke="#f0f2fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Amount -->
+        <div class="amount-display">
+          <span class="amount-prefix">$</span>
+          <span class="amount-value">300</span>
+        </div>
+      </div>
+
+      <!-- Quick fills -->
+      <div class="quickfills">
+        <button class="qf-pill">$50</button>
+        <button class="qf-pill">$100</button>
+        <button class="qf-pill">$250</button>
+        <button class="qf-pill">$500</button>
+      </div>
+    </div>
+
+    <!-- ── Asset card ── -->
+    <div class="asset-card">
+      <div class="asset-label-row">
+        <span class="asset-label" id="asset-label">You buy</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <circle cx="6" cy="6" r="5.5" stroke="#8897bf"/>
+          <path d="M6 5.25v3.5M6 3.25v.5" stroke="#8897bf" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="asset-value-row">
+        <div class="asset-amount">
+          <span>0.00113838</span>
+          <!-- refresh icon -->
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="opacity:.55">
+            <path d="M8.5 5A3.5 3.5 0 1 1 5 1.5" stroke="#d5d7e7" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M8.5 1.5v3.5H5" stroke="#d5d7e7" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="asset-selector">
+          <div class="btc-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M4 3h4.5a2 2 0 0 1 0 4H4V3Z" fill="white"/>
+              <path d="M4 7h5a2 2 0 0 1 0 4H4V7Z" fill="white"/>
+              <rect x="5.5" y="2" width="1" height="10" rx=".5" fill="white"/>
+              <rect x="7.5" y="2" width="1" height="10" rx=".5" fill="white"/>
+              <rect x="5.5" y="1" width="1" height="2" rx=".5" fill="white"/>
+              <rect x="7.5" y="1" width="1" height="2" rx=".5" fill="white"/>
+              <rect x="5.5" y="11" width="1" height="2" rx=".5" fill="white"/>
+              <rect x="7.5" y="11" width="1" height="2" rx=".5" fill="white"/>
+            </svg>
+          </div>
+          <span class="asset-ticker">BTC</span>
+          <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+            <path d="M1 1l4 4 4-4" stroke="#f0f2fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CTA ── -->
+    <button class="cta-btn" id="cta-btn">Buy BTC</button>
+
+    <!-- ── Confirmation overlay ── -->
+    <div class="confirm-overlay" id="confirm-overlay">
+      <div class="overlay-dim" id="overlay-dim"></div>
+      <div class="confirm-sheet">
+        <div class="confirm-header">
+          <h2 class="confirm-title">Confirm your order</h2>
+          <button class="close-btn" id="close-btn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M1 1l12 12M13 1L1 13" stroke="#f0f2fa" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <p class="confirm-desc" id="confirm-desc"></p>
+        <button class="confirm-btn">Confirm</button>
+      </div>
+    </div>
+
+    <!-- ── Frequency overlay ── -->
+    <div class="freq-overlay" id="freq-overlay">
+      <div class="overlay-dim" id="freq-overlay-dim"></div>
+      <div class="freq-sheet">
+        <div class="freq-sheet-header">
+          <h2 class="freq-sheet-title">Order frequency</h2>
+          <button class="close-btn" id="freq-close-btn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M1 1l12 12M13 1L1 13" stroke="#f0f2fa" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="freq-options">
+          <button class="freq-option" data-freq="once">
+            <div class="freq-radio"></div>
+            <div class="freq-option-text">
+              <span class="freq-option-label">Once</span>
+              <span class="freq-option-desc">One-time purchase, just today.</span>
+            </div>
+          </button>
+          <button class="freq-option" data-freq="weekly">
+            <div class="freq-radio"></div>
+            <div class="freq-option-text">
+              <span class="freq-option-label">Weekly</span>
+              <span class="freq-option-desc">Every Thursday, once a week.</span>
+            </div>
+          </button>
+          <button class="freq-option" data-freq="monthly">
+            <div class="freq-radio"></div>
+            <div class="freq-option-text">
+              <span class="freq-option-label">Monthly</span>
+              <span class="freq-option-desc">Every 30th, once a month.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /widget -->
+
+  <script>
+    const state = { action: 'buy', frequency: 'once' };
+
+    const CONFIRM_TEXT = {
+      buy: {
+        once:    "You're buying $300 of BTC — one-time purchase. This will execute immediately after confirmation.",
+        weekly:  "You're buying $300 of BTC every week. This recurring order will execute on your schedule. You can cancel anytime from Recurring Orders.",
+        monthly: "You're buying $300 of BTC every month. This recurring order will execute on your schedule. You can cancel anytime from Recurring Orders.",
+      },
+      sell: "You're selling 0.00113838 BTC (est. $300). This will execute immediately after confirmation.",
+    };
+
+    // ── Action selector ──────────────────────────────
+    document.querySelectorAll('.action-seg').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.action = btn.dataset.action;
+        render();
+      });
+    });
+
+    // ── Frequency trigger → open sheet ───────────────
+    document.getElementById('freq-trigger').addEventListener('click', openFreqSheet);
+
+    // ── Frequency option cards ────────────────────────
+    document.querySelectorAll('.freq-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.frequency = btn.dataset.freq;
+        closeFreqSheet();
+        render();
+      });
+    });
+
+    // ── Close freq sheet ──────────────────────────────
+    document.getElementById('freq-close-btn').addEventListener('click', closeFreqSheet);
+    document.getElementById('freq-overlay-dim').addEventListener('click', closeFreqSheet);
+    function openFreqSheet()  { document.getElementById('freq-overlay').classList.add('visible'); }
+    function closeFreqSheet() { document.getElementById('freq-overlay').classList.remove('visible'); }
+
+    // ── CTA → show confirm ───────────────────────────
+    document.getElementById('cta-btn').addEventListener('click', () => {
+      const desc = state.action === 'sell'
+        ? CONFIRM_TEXT.sell
+        : CONFIRM_TEXT.buy[state.frequency];
+      document.getElementById('confirm-desc').textContent = desc;
+      document.getElementById('confirm-overlay').classList.add('visible');
+    });
+
+    // ── Close confirm ────────────────────────────────
+    document.getElementById('close-btn').addEventListener('click', closeConfirm);
+    document.getElementById('overlay-dim').addEventListener('click', closeConfirm);
+    function closeConfirm() {
+      document.getElementById('confirm-overlay').classList.remove('visible');
+    }
+
+    // ── Render ───────────────────────────────────────
+    function render() {
+      const isBuy  = state.action === 'buy';
+      const isSell = state.action === 'sell';
+
+      // Action segments
+      document.querySelectorAll('.action-seg').forEach(s =>
+        s.classList.toggle('active', s.dataset.action === state.action)
+      );
+
+      // Frequency trigger: visible only for Buy
+      const freqTrigger = document.getElementById('freq-trigger');
+      freqTrigger.style.display = isBuy ? 'flex' : 'none';
+      document.getElementById('freq-label').textContent =
+        state.frequency.charAt(0).toUpperCase() + state.frequency.slice(1);
+      freqTrigger.classList.toggle('recurring', state.frequency !== 'once');
+
+      // Frequency options in sheet
+      document.querySelectorAll('.freq-option').forEach(p =>
+        p.classList.toggle('active', p.dataset.freq === state.frequency)
+      );
+
+      // Close freq sheet if switching to Sell
+      if (isSell) closeFreqSheet();
+
+      // Asset label
+      document.getElementById('asset-label').textContent =
+        isBuy ? 'You buy' : 'You sell';
+
+      // CTA label
+      document.getElementById('cta-btn').textContent =
+        isBuy ? 'Buy BTC' : 'Sell BTC';
+
+      // State badge
+      document.getElementById('badge-action').textContent =
+        isBuy ? 'Buy' : 'Sell';
+      document.getElementById('badge-action').className =
+        isBuy ? 'pill-active' : '';
+
+      document.getElementById('badge-freq').textContent =
+        isBuy ? state.frequency.charAt(0).toUpperCase() + state.frequency.slice(1) : '—';
+      document.getElementById('badge-freq').className =
+        isBuy ? 'pill-active' : '';
+
+      // Close confirm if open (state switch implies intent change)
+      closeConfirm();
+    }
+
+    render(); // initial state
+  </script>
+</body>
+</html>
